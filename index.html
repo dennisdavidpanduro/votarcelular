@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Votación</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0a0a;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            position: fixed;
+        }
+
+        /* Contenedor de botones - ocupa toda la pantalla */
+        .options {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Botón A - mitad superior (azul) */
+        .btn-a {
+            flex: 1;
+            width: 100%;
+            background: linear-gradient(135deg, #0088ff, #0055cc);
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: white;
+            font-family: inherit;
+            letter-spacing: 2px;
+        }
+
+        /* Botón B - mitad inferior (rojo) */
+        .btn-b {
+            flex: 1;
+            width: 100%;
+            background: linear-gradient(135deg, #ff4444, #cc0000);
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: white;
+            font-family: inherit;
+            letter-spacing: 2px;
+        }
+
+        /* Efecto al presionar (active) */
+        .btn-a:active {
+            background: linear-gradient(135deg, #0066dd, #0044aa);
+            transform: scale(0.98);
+        }
+
+        .btn-b:active {
+            background: linear-gradient(135deg, #dd3333, #aa0000);
+            transform: scale(0.98);
+        }
+
+        /* Modal (cuadro de agradecimiento) */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 48px;
+            padding: 48px 32px;
+            text-align: center;
+            width: 85%;
+            max-width: 320px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: modalPop 0.4s cubic-bezier(0.34, 1.2, 0.64, 1);
+        }
+
+        @keyframes modalPop {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-content h2 {
+            color: white;
+            font-size: 1.8rem;
+            margin-bottom: 16px;
+        }
+
+        .modal-content p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1rem;
+            margin-bottom: 32px;
+            line-height: 1.5;
+        }
+
+        .eleccion-texto {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .eleccion-a {
+            background: rgba(0, 136, 255, 0.2);
+            color: #66ccff;
+        }
+
+        .eleccion-b {
+            background: rgba(255, 68, 68, 0.2);
+            color: #ff8888;
+        }
+
+        .btn-siguiente {
+            background: linear-gradient(135deg, #00c853, #009624);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 40px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s ease;
+        }
+
+        .btn-siguiente:active {
+            transform: scale(0.97);
+        }
+    </style>
+</head>
+<body>
+    <!-- Dos botones enormes que ocupan toda la pantalla -->
+    <div class="options">
+        <button class="btn-a" id="btnA">A</button>
+        <button class="btn-b" id="btnB">B</button>
+    </div>
+
+    <!-- Modal de agradecimiento -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div id="eleccionBadge" class="eleccion-texto"></div>
+            <h2>¡Gracias por votar! 🙌</h2>
+            <p>Tu opinión es muy importante.</p>
+            <button class="btn-siguiente" id="btnSiguiente">SIGUIENTE →</button>
+        </div>
+    </div>
+
+    <script>
+        const btnA = document.getElementById('btnA');
+        const btnB = document.getElementById('btnB');
+        const modal = document.getElementById('modal');
+        const btnSiguiente = document.getElementById('btnSiguiente');
+        const eleccionBadge = document.getElementById('eleccionBadge');
+
+        function mostrarGracias(eleccion) {
+            if (eleccion === 'A') {
+                eleccionBadge.textContent = '✦ Elegiste A ✦';
+                eleccionBadge.className = 'eleccion-texto eleccion-a';
+            } else {
+                eleccionBadge.textContent = '✦ Elegiste B ✦';
+                eleccionBadge.className = 'eleccion-texto eleccion-b';
+            }
+            modal.classList.add('active');
+            
+            // Vibración en móvil (opcional)
+            if (window.navigator && window.navigator.vibrate) {
+                window.navigator.vibrate(50);
+            }
+        }
+
+        function reiniciar() {
+            modal.classList.remove('active');
+        }
+
+        btnA.addEventListener('click', () => mostrarGracias('A'));
+        btnB.addEventListener('click', () => mostrarGracias('B'));
+        btnSiguiente.addEventListener('click', reiniciar);
+
+        // Cerrar modal tocando fuera
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) reiniciar();
+        });
+
+        // Teclado: A, B, o Enter para siguiente
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'a' || e.key === 'A') mostrarGracias('A');
+            if (e.key === 'b' || e.key === 'B') mostrarGracias('B');
+            if (e.key === 'Enter' && modal.classList.contains('active')) reiniciar();
+        });
+    </script>
+</body>
+</html>
